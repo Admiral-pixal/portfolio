@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#050508;--surface:#0d0d14;--border:#1a1a2e;--accent:#00ff9d;--accent3:#ff006e;--text:#f0f0f0;--muted:#6b6b8a;--card:#0f0f1a}
+body{background:var(--bg);color:var(--text);font-family:'Space Mono',monospace;min-height:100vh}
+
+#loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh}
+.login-box{width:400px;border:1px solid var(--border);border-radius:6px;padding:3rem;background:var(--card)}
+.login-logo{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--accent);margin-bottom:0.5rem}
+.login-sub{font-size:0.7rem;color:var(--muted);letter-spacing:0.1em;margin-bottom:2.5rem}
+.field{margin-bottom:1.2rem}
+label{display:block;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:0.4rem}
+input,textarea{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.8rem 1rem;font-family:'Space Mono',monospace;font-size:0.8rem;border-radius:2px;outline:none;transition:border-color 0.3s}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:80px}
+.btn{padding:0.85rem 2rem;font-family:'Space Mono',monospace;font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;border:none;border-radius:2px;cursor:pointer;transition:all 0.3s}
+.btn-primary{background:var(--accent);color:var(--bg);width:100%}
+.btn-primary:hover{opacity:0.85}
+.btn-sm{padding:0.5rem 1rem;font-size:0.65rem}
+.btn-danger{background:transparent;border:1px solid var(--accent3);color:var(--accent3)}
+.btn-danger:hover{background:var(--accent3);color:#fff}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.err{color:var(--accent3);font-size:0.7rem;margin-top:1rem;text-align:center}
+
+#adminPanel{display:none}
+.admin-header{border-bottom:1px solid var(--border);padding:1.2rem 2rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg);z-index:10}
+.admin-logo{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--accent)}
+.admin-body{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 60px)}
+.sidebar{border-right:1px solid var(--border);padding:2rem 0}
+.sidebar-item{display:block;padding:0.8rem 1.5rem;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:all 0.2s;border-left:2px solid transparent}
+.sidebar-item:hover,.sidebar-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(0,255,157,0.03)}
+.main-content{padding:2.5rem}
+
+.tab{display:none}
+.tab.active{display:block}
+.tab-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;margin-bottom:0.3rem}
+.tab-sub{font-size:0.7rem;color:var(--muted);margin-bottom:2rem}
+
+.badge{display:inline-block;padding:0.2rem 0.5rem;border-radius:2px;font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase}
+.badge-new{background:rgba(0,255,157,0.1);color:var(--accent);border:1px solid rgba(0,255,157,0.2)}
+.badge-read{background:transparent;color:var(--muted);border:1px solid var(--border)}
+
+.message-card{border:1px solid var(--border);border-radius:4px;padding:1.5rem;margin-bottom:1rem;background:var(--card);transition:border-color 0.2s}
+.message-card.unread{border-left:3px solid var(--accent)}
+.msg-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;flex-wrap:wrap;gap:0.5rem}
+.msg-name{font-weight:700;font-size:0.85rem}
+.msg-email{font-size:0.7rem;color:var(--muted)}
+.msg-date{font-size:0.65rem;color:var(--muted)}
+.msg-subject{font-size:0.75rem;color:var(--accent);margin-bottom:0.5rem}
+.msg-body{font-size:0.78rem;color:var(--muted);line-height:1.7;margin-bottom:1rem}
+.msg-actions{display:flex;gap:0.5rem}
+
+.project-row{border:1px solid var(--border);border-radius:4px;padding:1.2rem 1.5rem;margin-bottom:0.8rem;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.project-row-title{font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700}
+.project-row-cat{font-size:0.65rem;color:var(--accent);letter-spacing:0.1em;text-transform:uppercase}
+.project-row-actions{display:flex;gap:0.5rem}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:2rem;width:560px;max-height:90vh;overflow-y:auto}
+.modal-title{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:1.5rem}
+.modal-footer{display:flex;gap:1rem;justify-content:flex-end;margin-top:1.5rem}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.checkbox-row{display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem}
+.checkbox-row input{width:auto}
+.checkbox-row label{margin-bottom:0;font-size:0.75rem;text-transform:none;letter-spacing:0}
+
+.empty{text-align:center;padding:4rem;color:var(--muted);font-size:0.8rem}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-bottom:2.5rem}
+.stat-card{border:1px solid var(--border);border-radius:4px;padding:1.5rem;background:var(--card)}
+.stat-num{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--accent)}
+.stat-label{font-size:0.65rem;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:0.3rem}
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">MAKE.</div>
+    <div class="login-sub">Portfolio Admin Panel</div>
+    <div class="field"><label>Username</label><input type="text" id="loginUser" placeholder="Username"></div>
+    <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="Password" onkeydown="if(event.key==='Enter')login()"></div>
+    <button class="btn btn-primary" onclick="login()">Sign In</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<div id="adminPanel">
+  <div class="admin-header">
+    <span class="admin-logo">MAKE. / Admin</span>
+    <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+  </div>
+  <div class="admin-body">
+    <div class="sidebar">
+      <div class="sidebar-item active" onclick="showTab('overview')">Overview</div>
+      <div class="sidebar-item" onclick="showTab('messages')">Messages <span id="unreadBadge"></span></div>
+      <div class="sidebar-item" onclick="showTab('projects')">Projects</div>
+    </div>
+    <div class="main-content">
+
+      <div class="tab active" id="tab-overview">
+        <div class="tab-title">Overview</div>
+        <div class="tab-sub">Portfolio dashboard</div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-num" id="totalMessages">—</div><div class="stat-label">Total Messages</div></div>
+          <div class="stat-card"><div class="stat-num" id="unreadCount">—</div><div class="stat-label">Unread Messages</div></div>
+          <div class="stat-card"><div class="stat-num" id="totalProjects">—</div><div class="stat-label">Projects</div></div>
+        </div>
+      </div>
+
+      <div class="tab" id="tab-messages">
+        <div class="tab-title">Messages</div>
+        <div class="tab-sub">Inquiries from your portfolio contact form</div>
+        <div id="messagesList"></div>
+      </div>
+
+      <div class="tab" id="tab-projects">
+        <div class="tab-title">Projects</div>
+        <div class="tab-sub">Manage your portfolio projects</div>
+        <button class="btn btn-primary btn-sm" style="margin-bottom:1.5rem" onclick="openProjectModal()">+ Add Project</button>
+        <div id="projectsList"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="projectModal">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Add Project</div>
+    <div class="field"><label>Title</label><input type="text" id="pTitle"></div>
+    <div class="field"><label>Description</label><textarea id="pDesc"></textarea></div>
+    <div class="field-row">
+      <div class="field"><label>Category</label><input type="text" id="pCategory" placeholder="Full Stack, Frontend..."></div>
+      <div class="field"><label>Tech (comma separated)</label><input type="text" id="pTech" placeholder="Node.js, React..."></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>GitHub URL</label><input type="text" id="pGithub"></div>
+      <div class="field"><label>Live URL</label><input type="text" id="pLive"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Order Index</label><input type="number" id="pOrder" value="0"></div>
+    </div>
+    <div class="checkbox-row"><input type="checkbox" id="pFeatured"><label for="pFeatured">Featured project (spans 2 columns)</label></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveProject()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let token = localStorage.getItem('adminToken');
+let editingId = null;
+
+if (token) showAdmin();
+
+async function login() {
+  const username = document.getElementById('loginUser').value;
+  const password = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginErr');
+  try {
+    const res = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if (data.token) {
+      token = data.token;
+      localStorage.setItem('adminToken', token);
+      showAdmin();
+    } else {
+      err.textContent = data.error || 'Login failed';
+    }
+  } catch {
+    err.textContent = 'Connection error';
+  }
+}
+
+function logout() {
+  localStorage.removeItem('adminToken');
+  location.reload();
+}
+
+function showAdmin() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('adminPanel').style.display = 'block';
+  loadAll();
+}
+
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'messages') loadMessages();
+  if (name === 'projects') loadProjects();
+}
+
+async function loadAll() {
+  await Promise.all([loadMessages(), loadProjects()]);
+}
+
+async function loadMessages() {
+  const res = await fetch('/api/admin/messages', { headers: { Authorization: 'Bearer ' + token } });
+  const messages = await res.json();
+  const unread = messages.filter(m => !m.read).length;
+  document.getElementById('totalMessages').textContent = messages.length;
+  document.getElementById('unreadCount').textContent = unread;
+  document.getElementById('unreadBadge').textContent = unread > 0 ? `(${unread})` : '';
+
+  const list = document.getElementById('messagesList');
+  if (!messages.length) { list.innerHTML = '<div class="empty">No messages yet</div>'; return; }
+  list.innerHTML = messages.map(m => `
+    <div class="message-card ${m.read ? '' : 'unread'}" id="msg-${m.id}">
+      <div class="msg-meta">
+        <div>
+          <div class="msg-name">${m.name} <span class="badge ${m.read ? 'badge-read' : 'badge-new'}">${m.read ? 'Read' : 'New'}</span></div>
+          <div class="msg-email">${m.email}</div>
+        </div>
+        <div class="msg-date">${new Date(m.created_at).toLocaleDateString()}</div>
+      </div>
+      ${m.subject ? `<div class="msg-subject">${m.subject}</div>` : ''}
+      <div class="msg-body">${m.message}</div>
+      <div class="msg-actions">
+        ${!m.read ? `<button class="btn btn-outline btn-sm" onclick="markRead(${m.id})">Mark Read</button>` : ''}
+        <button class="btn btn-danger btn-sm" onclick="deleteMsg(${m.id})">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function markRead(id) {
+  await fetch(`/api/admin/messages/${id}/read`, { method: 'PATCH', headers: { Authorization: 'Bearer ' + token } });
+  loadMessages();
+}
+
+async function deleteMsg(id) {
+  if (!confirm('Delete this message?')) return;
+  await fetch(`/api/admin/messages/${id}`, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
+  loadMessages();
+}
+
+async function loadProjects() {
+  const res = await fetch('/api/admin/projects', { headers: { Authorization: 'Bearer ' + token } });
+  const projects = await res.json();
+  document.getElementById('totalProjects').textContent = projects.length;
+  const list = document.getElementById('projectsList');
+  list.innerHTML = projects.map(p => `
+    <div class="project-row">
+      <div>
+        <div class="project-row-title">${p.title}</div>
+        <div class="project-row-cat">${p.category}</div>
+      </div>
+      <div class="project-row-actions">
+        <button class="btn btn-outline btn-sm" onclick="editProject(${JSON.stringify(p).replace(/"/g,'&quot;')})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteProject(${p.id})">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openProjectModal(p = null) {
+  editingId = p ? p.id : null;
+  document.getElementById('modalTitle').textContent = p ? 'Edit Project' : 'Add Project';
+  document.getElementById('pTitle').value = p ? p.title : '';
+  document.getElementById('pDesc').value = p ? p.description : '';
+  document.getElementById('pCategory').value = p ? p.category : '';
+  document.getElementById('pTech').value = p ? p.tech : '';
+  document.getElementById('pGithub').value = p ? p.github : '';
+  document.getElementById('pLive').value = p ? p.live : '';
+  document.getElementById('pOrder').value = p ? p.order_index : 0;
+  document.getElementById('pFeatured').checked = p ? !!p.featured : false;
+  document.getElementById('projectModal').classList.add('open');
+}
+
+function editProject(p) { openProjectModal(p); }
+function closeModal() { document.getElementById('projectModal').classList.remove('open'); }
+
+async function saveProject() {
+  const body = {
+    title: document.getElementById('pTitle').value,
+    description: document.getElementById('pDesc').value,
+    category: document.getElementById('pCategory').value,
+    tech: document.getElementById('pTech').value,
+    github: document.getElementById('pGithub').value,
+    live: document.getElementById('pLive').value,
+    order_index: parseInt(document.getElementById('pOrder').value),
+    featured: document.getElementById('pFeatured').checked
+  };
+  const url = editingId ? `/api/admin/projects/${editingId}` : '/api/admin/projects';
+  const method = editingId ? 'PUT' : 'POST';
+  await fetch(url, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body) });
+  closeModal();
+  loadProjects();
+}
+
+async function deleteProject(id) {
+  if (!confirm('Delete this project?')) return;
+  await fetch(`/api/admin/projects/${id}`, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
+  loadProjects();
+}
+</script>
+</body>
+</html>
