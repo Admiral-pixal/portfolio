@@ -1,4 +1,3 @@
 node_modules/
+.env
 db/portfolio.db.json
-.env
-.env
