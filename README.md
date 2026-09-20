@@ -14,10 +14,9 @@ node server.js
 - Portfolio: http://localhost:3000
 - Admin: http://localhost:3000/admin
 
-## Admin Credentials
+## Admin Access
 
-- Username: admin
-- Password: Admin@Portfolio2024!
+Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in your environment (see `.env.example`) before the first run — the admin account is seeded from these values on first boot. Use a strong, unique password, and never commit real credentials to this repo.
 
 ## Deploy on Render
 

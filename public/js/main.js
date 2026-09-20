@@ -178,6 +178,15 @@ function boot(){
         gsap.to(tile,{rotateY:(e.clientX-r.left)/r.width*8-4,rotateX:-(e.clientY-r.top)/r.height*8+4,duration:0.4,ease:'power2.out',transformPerspective:900});
       });
       tile.addEventListener('mouseleave',()=>gsap.to(tile,{rotateY:0,rotateX:0,duration:0.5,ease:'power2.out'}));
+
+      const target=p.live_url||p.github_url;
+      if(target){
+        tile.style.cursor='pointer';
+        tile.addEventListener('click',e=>{
+          if(e.target.closest('a')) return;
+          window.open(target,'_blank','noopener');
+        });
+      }
     });
 
     ScrollTrigger.refresh();
